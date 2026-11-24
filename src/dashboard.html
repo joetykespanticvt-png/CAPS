@@ -33,6 +33,8 @@
     main aside nav a { transition: background-color .25s ease, color .25s ease, translate .25s ease, box-shadow .25s ease; }
     main aside nav a:hover { translate: 4px 0; }
   </style>
+  <script>try{if(localStorage.getItem("capsIsAdmin")==="1"){document.documentElement.classList.add("admin-nav-pending");setTimeout(function(){document.documentElement.classList.remove("admin-nav-pending")},5000)}}catch(e){}</script>
+  <style>.admin-nav-pending main aside nav,.admin-nav-pending nav[aria-label="Main navigation"]{visibility:hidden}</style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col pb-24 lg:pb-0">
 
@@ -295,10 +297,10 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
-      esc, initialsOf, fmtDate, fmtDateTime, ms, docData, statusStyle, setAvatar,
+      esc, initialsOf, avatarHTML, listenAvatars, fmtDate, fmtDateTime, ms, docData, statusStyle, setAvatar,
       requireUser, logout, notify, listenNotifications, markNotifRead, markAllNotifsRead,
       notifListHTML, toast, compressImage, mediaHTML, hydrateMedia
-    } from "./caps-common.js";
+    } from "./caps-common.js?v=20261126";
     import {
       collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc,
       arrayUnion, arrayRemove, serverTimestamp
@@ -410,12 +412,14 @@
       loadReports();
     }, (err) => console.error('comments listener', err));
 
+    listenAvatars(loadReports);
+
     function commentHTML(c, rep) {
       const isOwner = c.authorId === rep.authorId;
       const mineC = c.authorId === me;
       return `
         <div class="flex gap-2.5">
-          <div class="w-7 h-7 rounded-full bg-caps-100 text-caps-800 border border-caps-200 font-bold text-[10px] flex items-center justify-center shrink-0">${esc(c.authorInitials)}</div>
+          ${avatarHTML(c.authorId, c.authorInitials, 'w-7 h-7 rounded-full bg-caps-100 text-caps-800 border border-caps-200 font-bold text-[10px] flex items-center justify-center shrink-0')}
           <div class="min-w-0 flex-1">
             <div class="bg-slate-50 border border-slate-200/70 rounded-2xl px-3 py-2">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -456,7 +460,7 @@
         <article id="report-${esc(rep.id)}" class="feed-item bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden transition hover:shadow-md p-4 sm:p-5 space-y-3">
           <div class="flex items-start justify-between">
             <div class="flex items-center space-x-3">
-              <div class="w-9 h-9 rounded-full bg-caps-700 text-white font-bold flex items-center justify-center text-xs shadow-sm">${esc(rep.authorInitials || '??')}</div>
+              ${avatarHTML(rep.authorId, rep.authorInitials || '??', 'w-9 h-9 shrink-0 rounded-full bg-caps-700 text-white font-bold flex items-center justify-center text-xs shadow-sm')}
               <div>
                 <div class="flex items-center space-x-1.5">
                   <h4 class="font-bold text-slate-900 text-xs sm:text-sm">${esc(rep.authorName || 'Resident')}</h4>

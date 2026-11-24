@@ -45,7 +45,6 @@
         <!-- Brand -->
         <div class="flex items-center gap-2">
           <a href="admin.html" class="text-xl font-extrabold tracking-widest text-white">CAPS</a>
-          <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded">ADMIN</span>
         </div>
 
         <!-- Search + Notifications -->
@@ -92,17 +91,17 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:self-start">
+  <main class="flex-1 w-full flex flex-col lg:flex-row">
+    <aside class="px-4 sm:px-6 pt-6 lg:p-4 lg:w-80 lg:shrink-0 space-y-4 lg:sticky lg:top-16 lg:self-start">
       <!-- Navigation (same card as the dashboard) -->
       <div class="hidden lg:block">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
           <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 px-2">Navigation</h3>
           <nav class="space-y-2">
-            <a href="admin.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-bold bg-caps-100 text-caps-700 nav-active"><i data-lucide="shield-alert" class="w-5 h-5"></i><span>Admin Panel</span></a>
-            <button type="button" onclick="openHistoryModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><i data-lucide="history" class="w-5 h-5"></i><span>Record History</span></button>
-            <button type="button" onclick="openHotlinesModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><i data-lucide="phone-call" class="w-5 h-5"></i><span>Emergency Hotlines</span></button>
-            <a href="profile.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><i data-lucide="user" class="w-5 h-5"></i><span>Profile Settings</span></a>
+            <a href="admin.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-bold bg-caps-100 text-caps-700 nav-active"><span>Admin Panel</span></a>
+            <button type="button" onclick="openHistoryModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Record History</span></button>
+            <button type="button" onclick="openHotlinesModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Emergency Hotlines</span></button>
+            <a href="profile.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Profile Settings</span></a>
           </nav>
         </div>
       </div>
@@ -127,7 +126,7 @@
       </div>
     </aside>
 
-    <section id="reports-section" class="lg:col-span-9 space-y-4 scroll-mt-20">
+    <section id="reports-section" class="flex-1 min-w-0 space-y-4 scroll-mt-20 px-4 sm:px-6 lg:px-10 py-6">
       <div id="status-filters" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
       <div id="admin-reports-list" class="space-y-4"></div>
     </section>
@@ -206,10 +205,10 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
-      esc, initialsOf, toDate, fmtDate, fmtDateTime, ms, docData, statusSteps, statusStyle,
+      esc, initialsOf, setAvatar, avatarHTML, seedAvatars, listenAvatars, backfillAvatars, toDate, fmtDate, fmtDateTime, ms, docData, statusSteps, statusStyle,
       requireUser, logout, notify, listenNotifications, markNotifRead, markAllNotifsRead,
       notifListHTML, toast, mediaHTML, hydrateMedia, deleteReportMedia, compressImage
-    } from "./caps-common.js?v=20261120";
+    } from "./caps-common.js?v=20261126";
     import {
       collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, arrayUnion, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -221,7 +220,7 @@
     {
       const adminName = profile.fullName || 'Administrator';
       document.getElementById('user-display-name').textContent = adminName;
-      document.getElementById('user-avatar').textContent = initialsOf(adminName) === '?' ? 'AD' : initialsOf(adminName);
+      setAvatar(document.getElementById('user-avatar'), profile.picture, initialsOf(adminName) === '?' ? 'AD' : initialsOf(adminName));
     }
 
     const container = document.getElementById('admin-reports-list');
@@ -465,6 +464,16 @@
       openHistoryModal, closeHistoryModal, openMapViewer, closeMapViewer, jumpToReport
     });
 
+    // Opened from another page's menu (admin.html#history / admin.html#hotlines)
+    function openFromHash() {
+      const t = location.hash;
+      if (t !== '#history' && t !== '#hotlines') return;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (t === '#history') openHistoryModal(); else openHotlinesModal();
+    }
+    window.addEventListener('hashchange', openFromHash);
+    setTimeout(openFromHash, 0);
+
     // ---------- Reports + comments (live) ----------
     onSnapshot(query(collection(db, 'reports'), orderBy('createdAt', 'desc')), (snap) => {
       reports = snap.docs.map(docData);
@@ -483,8 +492,12 @@
     onSnapshot(collection(db, 'users'), (snap) => {
       usersBy = {};
       snap.docs.forEach(d => { usersBy[d.id] = d.data(); });
+      seedAvatars(usersBy);
+      backfillAvatars(usersBy);   // makes every resident's picture visible to everyone
       renderAdminReports();
     }, (err) => console.error('users listener', err));
+
+    listenAvatars(renderAdminReports);
 
     function renderAdminReports() {
       document.getElementById('total-reports-count').innerText = reports.length;
@@ -540,7 +553,7 @@
             </div>
 
             <div class="flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5">
-              <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center justify-center shrink-0">${esc(initialsOf(name))}</div>
+              ${avatarHTML(rep.authorId, initialsOf(name), 'w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center justify-center shrink-0')}
               <div class="min-w-0">
                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reported by</p>
                 <p class="text-sm font-bold text-slate-900 leading-tight break-words">${esc(name)}</p>
@@ -580,7 +593,7 @@
               </button>
               ${open ? (comments.length ? comments.map(c => `
                 <div class="flex gap-2.5">
-                  <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center justify-center shrink-0">${esc(c.authorInitials || initialsOf(nameOf(c.authorId, c.authorName)))}</div>
+                  ${avatarHTML(c.authorId, c.authorInitials || initialsOf(nameOf(c.authorId, c.authorName)), 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center justify-center shrink-0')}
                   <div class="min-w-0 flex-1">
                     <div class="bg-slate-50 border border-slate-200/70 rounded-2xl px-3 py-2">
                       <span class="text-xs font-bold text-slate-900">${esc(nameOf(c.authorId, c.authorName))}</span>

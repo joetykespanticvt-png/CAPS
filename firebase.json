@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "caps-portal",
     "public": "src",
     "ignore": ["**/.*", "**/node_modules/**"],
     "headers": [

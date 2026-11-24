@@ -29,6 +29,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- Avatars (small profile-picture thumbnails, visible to every signed-in user) ----------
+    match /avatars/{uid} {
+      allow read: if signedIn();
+      // Everyone writes only their own thumbnail; the admin may also publish residents' thumbnails.
+      allow create, update: if signedIn()
+                            && (request.auth.uid == uid || isAdmin())
+                            && request.resource.data.picture is string
+                            && request.resource.data.picture.size() < 100000;
+      allow delete: if false;
+    }
+
     // ---------- Reports (everyone signed in can see the community feed) ----------
     match /reports/{reportId} {
       allow read: if signedIn();

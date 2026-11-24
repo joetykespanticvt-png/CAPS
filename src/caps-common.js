@@ -32,6 +32,67 @@ export function setAvatar(el, picture, ini) {
   else el.textContent = ini;
 }
 
+/* ---------- avatar directory (uid -> small profile picture, live) ---------- */
+// Every page shows the real profile picture of whoever wrote a post or comment.
+// Thumbnails live in Firestore: avatars/{uid} = { picture }  (needs the avatars rule).
+const avatarMap = {};
+const avatarSubs = new Set();
+let avatarUnsub = null, myUid = '';
+export const avatarOf = (uid) => avatarMap[uid] || '';
+// Round avatar as HTML. `cls` = size / colour classes of the circle; falls back to initials.
+export function avatarHTML(uid, ini, cls) {
+  const pic = avatarMap[uid];
+  return `<div class="${cls} overflow-hidden">${pic ? `<img src="${esc(pic)}" alt="" draggable="false" class="w-full h-full object-cover block">` : esc(ini || '?')}</div>`;
+}
+// Admin already reads every users/{uid} doc, so it feeds those pictures in directly.
+export function seedAvatars(usersBy) {
+  Object.entries(usersBy || {}).forEach(([uid, u]) => { if (u && u.picture) avatarMap[uid] = u.picture; else delete avatarMap[uid]; });
+}
+export function listenAvatars(onChange) {
+  if (onChange) avatarSubs.add(onChange);
+  if (avatarUnsub) return;
+  avatarUnsub = onSnapshot(collection(db, 'avatars'), (snap) => {
+    snap.docChanges().forEach(ch => {
+      if (ch.doc.id === myUid) return;                       // my own picture always comes from my profile
+      const p = ch.doc.data().picture;
+      if (ch.type === 'removed' || !p) delete avatarMap[ch.doc.id]; else avatarMap[ch.doc.id] = p;
+    });
+    avatarSubs.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+  }, (err) => console.error('avatars listener', err));
+}
+function makeThumb(src, size = 96) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const side = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = rej;
+    img.src = src;
+  });
+}
+// Publishes my small thumbnail so everybody else can see it. Cheap no-op when nothing changed.
+export async function syncAvatar(uid, picture, force = false, keyPrefix = 'capsAv_') {
+  try {
+    const key = keyPrefix + uid;
+    const sig = picture ? picture.length + ':' + picture.slice(-40) : 'none';
+    let last = null; try { last = localStorage.getItem(key); } catch (e) {}
+    if (!force && last === sig) return;
+    const thumb = picture ? await makeThumb(picture) : '';
+    await setDoc(doc(db, 'avatars', uid), { picture: thumb, updatedAt: serverTimestamp() });
+    try { localStorage.setItem(key, sig); } catch (e) {}
+  } catch (e) { console.error('avatar sync', e); }
+}
+
+// Admin only: publishes thumbnails for residents who have a picture but have not opened the portal since the update.
+export async function backfillAvatars(usersBy) {
+  for (const [uid, u] of Object.entries(usersBy || {})) {
+    if (u && u.picture) await syncAvatar(uid, u.picture, false, 'capsAvB_');
+  }
+}
+
 /* ---------- auth guard ---------- */
 // Resolves with { user, profile, isAdmin }. Redirects when the person should not be on this page.
 export function requireUser({ admin = false } = {}) {
@@ -42,6 +103,8 @@ export function requireUser({ admin = false } = {}) {
       if (started) return;
       started = true;
       const isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      try { isAdmin ? localStorage.setItem('capsIsAdmin', '1') : localStorage.removeItem('capsIsAdmin'); } catch (e) {}
+      if (!isAdmin) document.documentElement.classList.remove('admin-nav-pending');
       if (admin && !isAdmin) { location.replace('dashboard.html'); return; }
       // Admins may also open the resident pages (Feed, My Reports, Profile); only the admin page is admin-only.
 
@@ -61,37 +124,58 @@ export function requireUser({ admin = false } = {}) {
         }
       } catch (e) { console.error('profile load failed', e); }
       profile = profile || { fullName: user.displayName || '', email: user.email };
-      if (isAdmin && !admin) adminShortcuts();
+      myUid = user.uid;
+      if (profile.picture) avatarMap[user.uid] = profile.picture;
+      syncAvatar(user.uid, profile.picture || '');
+      if (isAdmin && !admin) applyAdminNav();
       resolve({ user, profile, isAdmin });
     });
   });
 }
 
-// When the admin is on a resident page: add an "Admin Panel" link (sidebar + ADMIN badge next to the logo)
-function adminShortcuts() {
+// Admin navigation: on every page the admin sees ONLY these four items
+// (sidebar on desktop, bottom bar on mobile). Record History and Emergency Hotlines
+// live in admin.html as pop-ups, so from other pages they open it with a #hash.
+const ADMIN_NAV = [
+  { href: 'admin.html',          icon: 'shield-alert', label: 'Admin Panel',        short: 'Admin Panel', page: 'admin.html' },
+  { href: 'admin.html#history',  icon: 'history',      label: 'Record History',     short: 'History' },
+  { href: 'admin.html#hotlines', icon: 'phone-call',   label: 'Emergency Hotlines', short: 'Hotlines' },
+  { href: 'profile.html',        icon: 'user',         label: 'Profile Settings',   short: 'Profile', page: 'profile.html' }
+];
+export function applyAdminNav() {
   try {
-    const brand = document.querySelector('header a.tracking-widest');
-    if (brand) {
-      brand.href = 'admin.html';
-      const badge = document.createElement('a');
-      badge.href = 'admin.html';
-      badge.title = 'Back to Admin Panel';
-      badge.className = 'ml-2 align-middle bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded hover:bg-amber-300 transition';
-      badge.textContent = 'ADMIN';
-      brand.insertAdjacentElement('afterend', badge);
-    }
+    const here = location.pathname.split('/').pop() || '';
+    const isActive = (it) => !!it.page && it.page === here;
+
+    // brand link goes to the Admin Panel
+    document.querySelectorAll('header a.tracking-widest').forEach(a => { a.href = 'admin.html'; });
+    document.querySelectorAll('header p').forEach(p => { if (p.textContent.trim() === 'Verified Resident') p.textContent = 'Administrator'; });
+
+    // desktop sidebar
     const nav = document.querySelector('main aside nav');
     if (nav) {
-      nav.insertAdjacentHTML('afterbegin',
-        '<a href="admin.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition">' +
-        '<i data-lucide="shield-alert" class="w-5 h-5"></i><span>Admin Panel</span></a>');
+      nav.innerHTML = ADMIN_NAV.map(it => {
+        const cls = isActive(it)
+          ? 'font-bold bg-caps-100 text-caps-700 nav-active'
+          : 'font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition';
+        return `<a href="${it.href}" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl ${cls}"><span>${it.label}</span></a>`;
+      }).join('');
     }
-    document.querySelectorAll('header p').forEach(p => { if (p.textContent.trim() === 'Verified Resident') p.textContent = 'Administrator'; });
+
+    // mobile bottom bar
+    const bar = document.querySelector('nav[aria-label="Main navigation"]');
+    if (bar) {
+      bar.className = bar.className.replace(/grid-cols-\d+/g, '').trim() + ' grid-cols-4';
+      bar.innerHTML = ADMIN_NAV.map(it =>
+        `<a href="${it.href}" class="bn-item${isActive(it) ? ' active' : ''}"><i data-lucide="${it.icon}" class="w-5 h-5"></i><span>${it.short}</span></a>`).join('');
+    }
     if (window.lucide) window.lucide.createIcons();
-  } catch (e) { console.error('admin shortcuts', e); }
+  } catch (e) { console.error('admin nav', e); }
+  document.documentElement.classList.remove('admin-nav-pending');
 }
 
 export async function logout() {
+  localStorage.removeItem('capsIsAdmin');
   localStorage.removeItem('currentUser');
   localStorage.removeItem('loggedInUser');
   try { await signOut(auth); } catch (e) { console.error(e); }
@@ -223,3 +307,6 @@ window.openLightbox = (src) => {
   d.onclick = () => d.remove();
   document.body.appendChild(d);
 };
+
+// Returning admin: show the admin menu immediately, no flash of the resident menu
+try { if (localStorage.getItem('capsIsAdmin') === '1' && !/admin\.html$/.test(location.pathname)) applyAdminNav(); } catch (e) {}

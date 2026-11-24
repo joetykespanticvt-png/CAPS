@@ -53,6 +53,8 @@
     .bn-item.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#15803d,#22c55e)}
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
+  <script>try{if(localStorage.getItem("capsIsAdmin")==="1"){document.documentElement.classList.add("admin-nav-pending");setTimeout(function(){document.documentElement.classList.remove("admin-nav-pending")},5000)}}catch(e){}</script>
+  <style>.admin-nav-pending main aside nav,.admin-nav-pending nav[aria-label="Main navigation"]{visibility:hidden}</style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col pb-24 lg:pb-0">
 
@@ -138,9 +140,9 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
-      esc, initialsOf, fmtDate, fmtDateTime, ms, docData, statusSteps, statusStyle, setAvatar,
+      esc, initialsOf, avatarHTML, listenAvatars, fmtDate, fmtDateTime, ms, docData, statusSteps, statusStyle, setAvatar,
       requireUser, logout, listenNotifications, toast, mediaHTML, hydrateMedia, deleteReportMedia
-    } from "./caps-common.js";
+    } from "./caps-common.js?v=20261126";
     import {
       collection, query, where, onSnapshot, doc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -177,13 +179,15 @@
       loadMyReports();
     }, (err) => console.error('comments listener', err));
 
+    listenAvatars(loadMyReports);
+
     function toggleComments(id) { openComments.has(id) ? openComments.delete(id) : openComments.add(id); loadMyReports(); }
 
     function commentHTML(c, rep) {
       const isOwner = c.authorId === rep.authorId;
       return `
         <div class="flex gap-2.5">
-          <div class="w-7 h-7 rounded-full bg-caps-100 text-caps-800 border border-caps-200 font-bold text-[10px] flex items-center justify-center shrink-0">${esc(c.authorInitials)}</div>
+          ${avatarHTML(c.authorId, c.authorInitials, 'w-7 h-7 rounded-full bg-caps-100 text-caps-800 border border-caps-200 font-bold text-[10px] flex items-center justify-center shrink-0')}
           <div class="min-w-0 flex-1">
             <div class="bg-slate-50 border border-slate-200/70 rounded-2xl px-3 py-2">
               <div class="flex items-center gap-1.5 flex-wrap">
