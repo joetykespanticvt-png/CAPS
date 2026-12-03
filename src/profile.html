@@ -82,6 +82,23 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
   </style>
   <script>try{if(localStorage.getItem("capsIsAdmin")==="1"){document.documentElement.classList.add("admin-nav-pending");setTimeout(function(){document.documentElement.classList.remove("admin-nav-pending")},5000)}}catch(e){}</script>
   <style>.admin-nav-pending main aside nav,.admin-nav-pending nav[aria-label="Main navigation"]{visibility:hidden}</style>
+<style id="sidebar-white-fix">
+/* Sidebar text stays white in every state (normal, hover, focus, active, visited) on every page */
+.side a:not(.side-cta),
+.side a:not(.side-cta):visited,
+.side a:not(.side-cta):hover,
+.side a:not(.side-cta):focus,
+.side a:not(.side-cta):active,
+.side button.side-link,
+.side button.side-link:hover,
+.side button.side-link:focus,
+.side button.side-link:active,
+.side a:not(.side-cta) *,
+.side button.side-link *{color:#fff !important;opacity:1 !important}
+.side a:not(.side-cta) svg,.side button.side-link svg{stroke:#fff !important}
+.side .side-link:hover{background:rgba(255,255,255,.12)}
+.side .side-link.nav-active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);font-weight:600}
+</style>
 </head>
 <body class="caps-bg text-slate-800 antialiased">
 
@@ -97,6 +114,35 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
         <button type="button" onclick="openLogoutModal()" title="Log Out" aria-label="Log Out" class="p-2 rounded-lg text-white/80 hover:bg-white/15 hover:text-white transition"><i data-lucide="log-out" class="w-4 h-4"></i></button>
       </div>
     </aside>
+    <script>
+    // Admin sidebar, built once and shown instantly (no flash of the resident sidebar)
+    window.capsAdminSide = function (side) {
+      var name = 'Administrator';
+      try { name = localStorage.getItem('capsAdminName') || name; } catch (e) {}
+      side.classList.remove('space-y-4');
+      side.removeAttribute('style');
+      side.dataset.adminSide = '1';
+      side.innerHTML =
+        '<a href="admin.html" class="px-2 text-xl font-extrabold tracking-widest text-white">CAPS</a>' +
+        '<p class="px-2 mt-0.5 mb-6 text-[11px] text-white/60 leading-snug">Barangay San Antonio De Padua II</p>' +
+        '<nav class="space-y-1" data-caps-admin="1">' +
+          '<a href="admin.html" class="side-link"><i data-lucide="shield-alert" class="w-[18px] h-[18px]"></i><span>Admin Panel</span></a>' +
+          '<a href="admin.html#history" class="side-link"><i data-lucide="history" class="w-[18px] h-[18px]"></i><span>Record History</span></a>' +
+          '<a href="admin.html#hotlines" class="side-link"><i data-lucide="phone-call" class="w-[18px] h-[18px]"></i><span>Emergency Hotlines</span></a>' +
+          '<a href="profile.html" class="side-link nav-active"><i data-lucide="user" class="w-[18px] h-[18px]"></i><span>Profile Settings</span></a>' +
+        '</nav>' +
+        '<div class="mt-auto flex items-center gap-2 px-2 pt-4 border-t border-white/15">' +
+          '<div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white truncate" id="user-display-name"></p><p class="text-[10px] text-white/60">Barangay Admin</p></div>' +
+          '<button type="button" onclick="openLogoutModal()" title="Log Out" aria-label="Log Out" class="p-2 rounded-lg text-white/80 hover:bg-white/15 hover:text-white transition"><i data-lucide="log-out" class="w-4 h-4"></i></button>' +
+        '</div>';
+      side.querySelector('#user-display-name').textContent = name;
+      document.documentElement.classList.remove('admin-nav-pending');
+      if (window.lucide) lucide.createIcons();
+    };
+    try {
+      if (localStorage.getItem('capsIsAdmin') === '1') window.capsAdminSide(document.querySelector('main aside'));
+    } catch (e) {}
+    </script>
     <div class="panel">
       <header class="px-5 sm:px-8 pt-6">
         <div class="flex items-start justify-between gap-4">
@@ -277,36 +323,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
 
     // Admin: sidebar + bottom bar show only Admin Panel / Record History / Emergency Hotlines / Profile Settings
     if (isAdmin) {
-      applyAdminNav();
-      // Community Quick Stats card (same as the Admin Panel sidebar)
+      applyAdminNav();   // bottom bar
+      // Sidebar: exactly the same as the Admin Panel page (no changes when you open Profile Settings)
       const side = document.querySelector('main aside');
-      if (side && !document.getElementById('total-reports-count')) {
-        side.classList.add('space-y-4');
-        side.insertAdjacentHTML('beforeend', `
-      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Community Quick Stats</h3>
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="bg-caps-50 p-3 rounded-xl border border-caps-100">
-            <span class="block text-2xl font-extrabold text-caps-700" id="active-concerns-count">0</span>
-            <span class="text-[11px] text-caps-800 font-medium">Active Concerns</span>
-          </div>
-          <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
-            <span class="block text-2xl font-extrabold text-emerald-700" id="resolved-concerns-count">0</span>
-            <span class="text-[11px] text-emerald-800 font-medium">Resolved</span>
-          </div>
-        </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 text-center mt-3">
-          <span class="block text-2xl font-extrabold text-slate-700" id="total-reports-count">0</span>
-          <span class="text-[11px] text-slate-600 font-medium">Total Submissions</span>
-        </div>
-      </div>`);
-        onSnapshot(collection(db, 'reports'), (snap) => {
-          const list = snap.docs.map(d => d.data());
-          document.getElementById('total-reports-count').innerText = list.length;
-          document.getElementById('active-concerns-count').innerText = list.filter(r => (r.status || 'Pending') !== 'Resolved').length;
-          document.getElementById('resolved-concerns-count').innerText = list.filter(r => r.status === 'Resolved').length;
-        }, (err) => console.error('stats listener', err));
+      if (side) {
+        // applyAdminNav() above rewrites the sidebar links with its own styling: put ours back,
+        // and keep it that way if anything rewrites it again.
+        window.capsAdminSide(side);
+        new MutationObserver(() => { if (!side.querySelector('nav[data-caps-admin]')) window.capsAdminSide(side); })
+          .observe(side, { childList: true, subtree: true });
       }
+      document.documentElement.classList.remove('admin-nav-pending');
     }
 
     // Fill missing first / middle / last from the saved full name
@@ -331,6 +358,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     }
 
     document.getElementById('user-display-name').innerText = fullNameOf();
+    if (isAdmin) { try { localStorage.setItem('capsAdminName', fullNameOf()); } catch (e) {} }
     renderAvatar(document.getElementById('user-avatar'), p.picture, fullNameOf());
     document.getElementById('prof-first-name').value = p.firstName || '';
     document.getElementById('prof-middle-name').value = p.middleName || '';

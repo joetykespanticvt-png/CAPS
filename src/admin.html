@@ -30,106 +30,151 @@
     .bn-item.active{color:#15803d;font-weight:700}
     .leaflet-container { font-family: inherit; z-index: 0; isolation: isolate; }
     .caps-pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
-    main aside nav a { transition: background-color .25s ease, color .25s ease, translate .25s ease, box-shadow .25s ease; }
-    main aside nav a:hover { translate: 4px 0; }
     .bn-item.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#15803d,#22c55e)}
   </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="caps-shell">
+body.caps-bg{font-family:Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh;background:radial-gradient(55% 45% at 15% 8%,rgba(187,247,208,.35),transparent 65%),radial-gradient(45% 55% at 90% 85%,rgba(34,197,94,.30),transparent 65%),radial-gradient(30% 40% at 60% 30%,rgba(5,46,22,.55),transparent 70%),linear-gradient(165deg,#1f6b3a,#0b3a1e 55%,#052e16);background-attachment:fixed}
+.shell{max-width:1440px;margin:0 auto;display:flex;gap:16px}
+.side{display:none}
+.panel{flex:1;min-width:0;background:#fff;min-height:100vh;padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+@media(min-width:1024px){
+  .shell{padding:16px;min-height:100vh}
+  .side{display:flex;flex-direction:column;width:248px;flex-shrink:0;position:sticky;top:16px;height:calc(100vh - 32px);padding:20px 14px;border-radius:24px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+  .panel{padding-bottom:0;border-radius:24px;min-height:calc(100vh - 32px);box-shadow:0 24px 60px -24px rgba(0,0,0,.55)}
+}
+.side-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;color:rgba(255,255,255,.78);border:1px solid transparent;transition:background-color .2s,color .2s}
+.side-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.side-link.nav-active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff;font-weight:600}
+.side-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#fff;background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(0,0,0,.5);transition:filter .2s}
+.side-cta:hover{filter:brightness(1.07)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #e2e8f0;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:8px;padding:12px 2px;margin-bottom:-1px;font-size:13px;font-weight:500;color:#64748b;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:#0f172a}
+.tab.is-on{color:#0f172a;border-color:#0f172a;font-weight:600}
+.tab-n{min-width:20px;padding:1px 6px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:600;text-align:center}
+.tab.is-on .tab-n{background:#0f172a;color:#fff}
+.tl-item{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;position:relative;padding-bottom:22px}
+.tl-item:not(:last-child)::before{content:"";position:absolute;left:17px;top:40px;bottom:2px;width:1px;background:#e2e8f0}
+.tl-icon{width:36px;height:36px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;display:grid;place-items:center;color:#475569;position:relative;z-index:1}
+.tl-icon.done{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+.tl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;font-size:13px;color:#64748b}
+.tl-head b{font-weight:600;color:#0f172a}
+.tl-card{margin-top:8px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tl-card-body{padding:14px 16px}
+.tl-actions{display:flex;align-items:center;gap:2px;padding:6px 8px;border-top:1px solid #f1f5f9;font-size:12px;color:#64748b}
+.tl-actions>*{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;font-weight:500}
+.tl-actions button:hover{background:#f1f5f9;color:#0f172a}
+.tl-actions .on{color:#15803d}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-weight:500;background:#fff;color:#334155}
+.field{width:100%;padding:8px 12px 8px 34px;background:#fff;font-size:13px;border:1px solid #e2e8f0;border-radius:10px}
+.field:focus{outline:2px solid #22c55e;outline-offset:1px}
+a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
+</style>
+<style id="admin-extras">
+button.side-link{width:100%;text-align:left;background:none;cursor:pointer}
+.tl-actions{flex-wrap:wrap}
+.tl-actions>*{white-space:nowrap;flex-shrink:0}
+.tl-actions button.danger{color:#dc2626}
+.tl-actions button.danger:hover{background:#fef2f2;color:#b91c1c}
+.tabs{-webkit-overflow-scrolling:touch}
+@media(max-width:480px){.tl-actions{gap:0;padding:4px}.tl-actions>*{gap:4px;padding:6px 7px}.tl-actions .lbl{display:none}}
+</style>
+<style id="sidebar-white-fix">
+/* Sidebar text stays white in every state (normal, hover, focus, active, visited) on every page */
+.side a:not(.side-cta),
+.side a:not(.side-cta):visited,
+.side a:not(.side-cta):hover,
+.side a:not(.side-cta):focus,
+.side a:not(.side-cta):active,
+.side button.side-link,
+.side button.side-link:hover,
+.side button.side-link:focus,
+.side button.side-link:active,
+.side a:not(.side-cta) *,
+.side button.side-link *{color:#fff !important;opacity:1 !important}
+.side a:not(.side-cta) svg,.side button.side-link svg{stroke:#fff !important}
+.side .side-link:hover{background:rgba(255,255,255,.12)}
+.side .side-link.nav-active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);font-weight:600}
+</style>
 </head>
-<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen flex flex-col pb-24 lg:pb-0">
+<body class="caps-bg text-slate-800 antialiased">
 
-  <!-- TOP NAVIGATION HEADER (same layout as the feed) -->
-  <header class="bg-caps-900 text-white sticky top-0 z-50 shadow-lg border-b border-caps-800">
-    <div class="px-4 sm:px-6">
-      <div class="flex items-center justify-between h-16 gap-4">
-
-        <!-- Brand -->
-        <div class="flex items-center gap-2">
-          <a href="admin.html" class="text-xl font-extrabold tracking-widest text-white">CAPS</a>
-        </div>
-
-        <!-- Search + Notifications -->
-        <div class="flex flex-1 items-center justify-center gap-2 max-w-xl">
-          <div class="relative w-full hidden md:block">
-            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-caps-300">
-              <i data-lucide="search" class="w-4 h-4"></i>
-            </span>
-            <input type="text" id="admin-search" oninput="filterReportsBySearch()" placeholder="Search reports, residents, puroks, or status..." class="w-full pl-9 pr-4 py-1.5 bg-caps-950/60 text-white placeholder-caps-300/70 text-sm rounded-lg border border-caps-700/60 focus:outline-none focus:ring-2 focus:ring-caps-500 focus:bg-caps-950/90 transition">
-          </div>
-
-          <div class="relative ml-auto md:ml-0">
-            <button id="bell-btn" onclick="toggleNotifs(event)" title="Notifications" class="relative p-2 rounded-lg text-caps-200 hover:text-white hover:bg-white/10 transition">
-              <i data-lucide="bell" class="w-5 h-5"></i>
-              <span id="bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-            </button>
-            <div id="notif-panel" class="hidden fixed inset-0 z-[60] bg-white text-slate-800 md:absolute md:inset-auto md:right-0 md:top-full md:mt-2 md:w-80 md:rounded-xl md:shadow-2xl md:border md:border-slate-200 md:overflow-hidden">
-              <div class="flex items-center justify-between px-4 h-16 md:h-auto md:py-2.5 bg-caps-900 text-white md:bg-white md:text-slate-800 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="closeNotifs()" aria-label="Close notifications" class="md:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-white/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-                  <h4 class="text-base md:text-xs font-bold md:text-slate-700">Notifications</h4>
-                </div>
-                <button onclick="markAllRead()" class="text-xs md:text-[11px] font-semibold text-caps-200 md:text-caps-700 hover:underline">Mark all as read</button>
-              </div>
-              <ul id="notif-list" class="h-[calc(100%-4rem)] pb-6 md:pb-0 md:h-auto md:max-h-80 overflow-y-auto divide-y divide-slate-100"></ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- User -->
-        <div class="flex items-center space-x-3">
-          <div class="w-8 h-8 rounded-full bg-caps-200 text-caps-900 font-bold flex items-center justify-center text-xs shadow-sm" id="user-avatar">AD</div>
-          <div class="hidden lg:block text-left">
-            <p class="text-xs font-semibold leading-tight text-white" id="user-display-name">Administrator</p>
-            <p class="text-[10px] text-caps-200 font-medium">Barangay Admin</p>
-          </div>
-          <button type="button" onclick="openLogoutModal()" title="Log Out" class="flex items-center space-x-1.5 text-white text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 hover:bg-white/20 transition">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Log Out</span>
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </header>
-
-  <main class="flex-1 w-full flex flex-col lg:flex-row">
-    <aside class="px-4 sm:px-6 pt-6 lg:p-4 lg:w-80 lg:shrink-0 space-y-4 lg:sticky lg:top-16 lg:self-start">
-      <!-- Navigation (same card as the dashboard) -->
-      <div class="hidden lg:block">
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
-          <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 px-2">Navigation</h3>
-          <nav class="space-y-2">
-            <a href="admin.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-bold bg-caps-100 text-caps-700 nav-active"><span>Admin Panel</span></a>
-            <button type="button" onclick="openHistoryModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Record History</span></button>
-            <button type="button" onclick="openHotlinesModal()" class="w-full text-left flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Emergency Hotlines</span></button>
-            <a href="profile.html" class="flex items-center space-x-3.5 px-4 py-3.5 text-base rounded-xl font-semibold text-slate-600 hover:bg-slate-50 hover:text-caps-700 transition"><span>Profile Settings</span></a>
-          </nav>
-        </div>
-      </div>
-
-      <!-- Community Quick Stats (same card as the dashboard) -->
-      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Community Quick Stats</h3>
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="bg-caps-50 p-3 rounded-xl border border-caps-100">
-            <span class="block text-2xl font-extrabold text-caps-700" id="active-concerns-count">0</span>
-            <span class="text-[11px] text-caps-800 font-medium">Active Concerns</span>
-          </div>
-          <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
-            <span class="block text-2xl font-extrabold text-emerald-700" id="resolved-concerns-count">0</span>
-            <span class="text-[11px] text-emerald-800 font-medium">Resolved</span>
-          </div>
-        </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 text-center mt-3">
-          <span class="block text-2xl font-extrabold text-slate-700" id="total-reports-count">0</span>
-          <span class="text-[11px] text-slate-600 font-medium">Total Submissions</span>
-        </div>
+<main class="shell">
+    <aside class="side">
+      <a href="admin.html" class="px-2 text-xl font-extrabold tracking-widest text-white">CAPS</a>
+      <p class="px-2 mt-0.5 mb-6 text-[11px] text-white/60 leading-snug">Barangay San Antonio De Padua II</p>
+      <nav class="space-y-1">
+        <a href="admin.html" class="side-link nav-active"><i data-lucide="shield-alert" class="w-[18px] h-[18px]"></i><span>Admin Panel</span></a>
+        <button type="button" onclick="openHistoryModal()" class="side-link"><i data-lucide="history" class="w-[18px] h-[18px]"></i><span>Record History</span></button>
+        <button type="button" onclick="openHotlinesModal()" class="side-link"><i data-lucide="phone-call" class="w-[18px] h-[18px]"></i><span>Emergency Hotlines</span></button>
+        <a href="profile.html" class="side-link"><i data-lucide="user" class="w-[18px] h-[18px]"></i><span>Profile Settings</span></a>
+      </nav>
+      <div class="mt-auto flex items-center gap-2 px-2 pt-4 border-t border-white/15">
+        <div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white truncate" id="user-display-name">Administrator</p><p class="text-[10px] text-white/60">Barangay Admin</p></div>
+        <button type="button" onclick="openLogoutModal()" title="Log Out" aria-label="Log Out" class="p-2 rounded-lg text-white/80 hover:bg-white/15 hover:text-white transition"><i data-lucide="log-out" class="w-4 h-4"></i></button>
       </div>
     </aside>
 
-    <section id="reports-section" class="flex-1 min-w-0 space-y-4 scroll-mt-20 px-4 sm:px-6 lg:px-10 py-6">
-      <div id="status-filters" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-      <div id="admin-reports-list" class="space-y-4"></div>
-    </section>
+    <div class="panel">
+      <header class="px-5 sm:px-8 pt-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
+            <p class="text-sm text-slate-500 mt-1">Review and update resident reports across San Antonio De Padua II.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="relative hidden md:block w-60">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+              <input type="text" id="admin-search" oninput="filterReportsBySearch('d')" autocomplete="off" placeholder="Search reports or residents" class="field">
+            </div>
+            <div class="relative">
+              <button id="bell-btn" onclick="toggleNotifs(event)" title="Notifications" class="relative p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span id="bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+              </button>
+              <div id="notif-panel" class="hidden fixed inset-0 z-[60] bg-white text-slate-800 md:absolute md:inset-auto md:right-0 md:top-full md:mt-2 md:w-80 md:rounded-xl md:shadow-2xl md:border md:border-slate-200 md:overflow-hidden">
+                <div class="flex items-center justify-between px-4 h-16 md:h-auto md:py-2.5 bg-caps-900 text-white md:bg-white md:text-slate-800 border-b border-slate-100">
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeNotifs()" aria-label="Close notifications" class="md:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-white/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                    <h4 class="text-base md:text-xs font-bold md:text-slate-700">Notifications</h4>
+                  </div>
+                  <button onclick="markAllRead()" class="text-xs md:text-[11px] font-semibold text-caps-200 md:text-caps-700 hover:underline">Mark all as read</button>
+                </div>
+                <ul id="notif-list" class="h-[calc(100%-4rem)] pb-6 md:pb-0 md:h-auto md:max-h-80 overflow-y-auto divide-y divide-slate-100"></ul>
+              </div>
+            </div>
+            <a href="profile.html" id="user-avatar" title="Profile" class="w-9 h-9 rounded-full bg-caps-100 text-caps-900 font-bold flex items-center justify-center text-xs overflow-hidden border border-caps-200">AD</a>
+            <button type="button" onclick="openLogoutModal()" title="Log Out" aria-label="Log Out" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100"><i data-lucide="log-out" class="w-5 h-5"></i></button>
+          </div>
+        </div>
+        <div class="md:hidden mt-4 relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+          <input type="text" id="admin-search-m" oninput="filterReportsBySearch('m')" enterkeyhint="search" autocomplete="off" placeholder="Search reports or residents" class="field">
+        </div>
+        <div id="status-filters" class="tabs mt-5" role="tablist"></div>
+      </header>
+
+      <div class="px-5 sm:px-8 py-6">
+        <section class="min-w-0 w-full max-w-4xl">
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
+            <div class="bg-caps-50 p-3 rounded-xl border border-caps-100 text-center min-w-0">
+              <span class="block text-xl sm:text-2xl font-extrabold text-caps-700" id="active-concerns-count">0</span>
+              <span class="block text-[10px] sm:text-[11px] text-caps-800 font-medium leading-tight">Active Concerns</span>
+            </div>
+            <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100 text-center min-w-0">
+              <span class="block text-xl sm:text-2xl font-extrabold text-emerald-700" id="resolved-concerns-count">0</span>
+              <span class="block text-[10px] sm:text-[11px] text-emerald-800 font-medium leading-tight">Resolved</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 text-center min-w-0">
+              <span class="block text-xl sm:text-2xl font-extrabold text-slate-700" id="total-reports-count">0</span>
+              <span class="block text-[10px] sm:text-[11px] text-slate-600 font-medium leading-tight">Total Submissions</span>
+            </div>
+          </div>
+          <div id="admin-reports-list"></div>
+        </section>
+      </div>
+    </div>
   </main>
 
   <!-- MOBILE BOTTOM NAVIGATION (identical on every page) -->
@@ -219,7 +264,7 @@
     const myInitials = initialsOf(myName);
     {
       const adminName = profile.fullName || 'Administrator';
-      document.getElementById('user-display-name').textContent = adminName;
+      document.getElementById('user-display-name').textContent = adminName; try { localStorage.setItem('capsAdminName', adminName); } catch (e) {}
       setAvatar(document.getElementById('user-avatar'), profile.picture, initialsOf(adminName) === '?' ? 'AD' : initialsOf(adminName));
     }
 
@@ -256,19 +301,16 @@
         : `Status updated ${e.from ? badge(e.from) + ' <span class="text-slate-400">→</span> ' : ''}${badge(e.to)} <span class="text-slate-500">by</span> ${who}`;
     }
     function historySectionHTML(rep) {
-      const open = openHistory.has(rep.id);
       const h = historyOf(rep);
       return `
-        <div class="pt-3 border-t border-slate-100 space-y-3">
-          <button type="button" data-toggle-history="${esc(rep.id)}" class="flex items-center gap-1.5 text-xs font-bold ${open ? 'text-emerald-800' : 'text-slate-600'}">
-            <i data-lucide="history" class="w-4 h-4"></i><span>Record History (${h.length})</span><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
-          </button>
-          ${open ? `<ol class="relative ml-3 border-l-2 border-slate-200 space-y-4">${h.map(e => `
+        <div class="mt-3 bg-slate-50 border border-slate-100 rounded-xl p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Record History</p>
+          <ol class="relative ml-3 border-l-2 border-slate-200 space-y-4">${h.map(e => `
             <li class="relative ml-5">
               <span class="absolute -left-[33px] top-0 w-6 h-6 rounded-full border flex items-center justify-center ${e.type === 'reported' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-100 text-amber-700 border-amber-200'}"><i data-lucide="${e.type === 'reported' ? 'file-plus' : 'refresh-cw'}" class="w-3 h-3"></i></span>
               <p class="text-xs text-slate-600 leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">${eventText(e, rep)}</p>
               <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>${esc(fmtAt(e.at))}</p>
-            </li>`).join('')}</ol>` : ''}
+            </li>`).join('')}</ol>
         </div>`;
     }
 
@@ -301,6 +343,7 @@
     function jumpToReport(id) {
       statusFilter = 'all';
       document.getElementById('admin-search').value = '';
+      document.getElementById('admin-search-m').value = '';
       collapsedComments.delete(id);
       renderAdminReports();
       const el = document.getElementById('rep-' + id);
@@ -317,8 +360,8 @@
       const idx = Math.max(0, statusSteps.indexOf(cur));
       const half = 100 / n / 2;
       return `
-        <div class="bg-caps-50/70 border border-caps-100 rounded-2xl px-3 sm:px-5 py-4">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">Progress Tracker</p>
+        <div class="bg-slate-50 border border-slate-100 rounded-xl px-3 sm:px-5 py-4">
+          <p class="text-xs font-semibold text-slate-500 mb-3">Progress <span class="font-normal text-slate-400">(tap a step to change status)</span></p>
           <div class="relative">
             <div class="absolute h-[3px] bg-slate-200 rounded-full" style="top:17px;left:${half}%;right:${half}%"><div class="h-full bg-caps-600 rounded-full transition-all" style="width:${n > 1 ? idx / (n - 1) * 100 : 0}%"></div></div>
             <div class="relative grid" style="grid-template-columns:repeat(${n},minmax(0,1fr))">
@@ -425,16 +468,14 @@
       { key: 'Resolved',     label: 'Resolved' }
     ];
     let statusFilter = 'all';
+    const STATUS_ICON = { Pending: 'clock', 'Under Review': 'eye', 'In Progress': 'wrench', Resolved: 'check' };
 
     function renderNav() {
       const counts = { all: reports.length };
       statusSteps.forEach(s => { counts[s] = reports.filter(r => (r.status || 'Pending') === s).length; });
       document.getElementById('status-filters').innerHTML = NAV.map(n => {
         const on = statusFilter === n.key;
-        const tone = n.key === 'all' ? 'bg-white text-slate-700 border-slate-200' : (statusStyle[n.key] || '');
-        return `<button type="button" data-filter="${n.key}" class="${n.key === 'all' ? 'col-span-2 sm:col-span-1 ' : ''}rounded-xl border px-3 py-2.5 text-left transition hover:shadow-sm ${tone} ${on ? 'ring-2 ring-caps-600' : ''}">
-          <span class="block text-xl font-extrabold leading-none">${counts[n.key]}</span>
-          <span class="block text-[11px] font-semibold mt-1">${n.label}</span></button>`;
+        return `<button type="button" role="tab" data-filter="${n.key}" class="tab ${on ? 'is-on' : ''}">${n.key === 'all' ? 'All' : n.label} <span class="tab-n">${counts[n.key]}</span></button>`;
       }).join('');
     }
 
@@ -446,7 +487,11 @@
     });
 
     // ---------- Navigation helpers ----------
-    function filterReportsBySearch() { renderAdminReports(); }
+    function filterReportsBySearch(src) {
+      const dsk = document.getElementById('admin-search'), mob = document.getElementById('admin-search-m');
+      if (src === 'm') dsk.value = mob.value; else mob.value = dsk.value;
+      renderAdminReports();
+    }
 
     // ---------- Logout confirmation (same as the feed) ----------
     function openLogoutModal() { const m = document.getElementById('logout-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -515,7 +560,7 @@
 
       if (reports.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-2">
+          <div class="rounded-xl border border-dashed border-slate-200 p-10 text-center space-y-2">
             <p class="font-bold text-slate-700 text-sm">No resident reports found</p>
           </div>`;
         return;
@@ -528,7 +573,7 @@
       if (shown.length === 0) {
         const what = statusFilter === 'all' ? 'reports' : `"${statusFilter}" reports`;
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-2">
+          <div class="rounded-xl border border-dashed border-slate-200 p-10 text-center space-y-2">
             <p class="font-bold text-slate-700 text-sm">${q ? `No ${what} match your search` : `No ${what} right now`}</p>
           </div>`;
         return;
@@ -538,62 +583,56 @@
         const currentStatus = rep.status || 'Pending';
         const comments = commentsBy[rep.id] || [];
         const open = !collapsedComments.has(rep.id);
+        const histOpen = openHistory.has(rep.id);
+        const hist = historyOf(rep);
         const name = nameOf(rep.authorId, rep.authorName);
         const upv = rep.upvoters || [];
         const upNames = upv.slice(0, 10).map(uid => esc(nameOf(uid, uid === rep.authorId ? rep.authorName : ''))).join(', ');
         const upMore = upv.length > 10 ? ` and ${upv.length - 10} more` : '';
         return `
-          <div id="rep-${esc(rep.id)}" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4 transition">
-            <div class="flex justify-between items-start gap-3">
-              <div class="min-w-0">
-                <span class="text-[10px] font-bold text-caps-primary bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100 uppercase inline-block">${esc(rep.category)}</span>
-                <h3 class="font-bold text-slate-900 text-base mt-2 break-words">${esc(rep.title)}</h3>
+          <article id="rep-${esc(rep.id)}" class="tl-item rounded-xl transition">
+            <div class="tl-icon ${currentStatus === 'Resolved' ? 'done' : ''}"><i data-lucide="${STATUS_ICON[currentStatus] || 'clock'}" class="w-4 h-4"></i></div>
+            <div class="min-w-0">
+              <div class="tl-head">
+                ${avatarHTML(rep.authorId, initialsOf(name), 'w-5 h-5 shrink-0 rounded-full bg-caps-700 text-white font-bold flex items-center justify-center text-[8px] overflow-hidden')}
+                <b>${esc(name)}</b><span>reported</span>
+                <span class="chip">${esc(rep.category)}</span>
+                <span>in</span><b>${esc(rep.purok || 'Barangay')}</b>
+                <span class="text-xs text-slate-400">${esc(fmtFull(rep.createdAt))}</span>
+                <span class="ml-auto px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusStyle[currentStatus] || statusStyle.Pending}">${esc(currentStatus)}</span>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-bold border shrink-0 ${statusStyle[currentStatus] || statusStyle.Pending}">${esc(currentStatus)}</span>
-            </div>
-
-            <div class="flex items-center gap-3 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2.5">
-              ${avatarHTML(rep.authorId, initialsOf(name), 'w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center justify-center shrink-0')}
-              <div class="min-w-0">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Reported by</p>
-                <p class="text-sm font-bold text-slate-900 leading-tight break-words">${esc(name)}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span class="inline-flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>${esc(fmtFull(rep.createdAt))}</span>
-                  <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>${esc(rep.purok)}</span>
-                  ${hasPin(rep) ? `<button type="button" data-view-map="${esc(rep.id)}" class="inline-flex items-center gap-1 font-semibold text-caps-700 bg-caps-50 border border-caps-100 px-1.5 py-0.5 rounded hover:bg-caps-100 transition"><i data-lucide="map" class="w-3 h-3"></i>View pin</button>` : ''}
-                </p>
+              <div class="tl-card">
+                <div class="tl-card-body space-y-4">
+                  <div>
+                    <h3 class="font-semibold text-slate-900 text-[15px] break-words">${esc(rep.title)}</h3>
+                    <p class="text-sm text-slate-600 mt-1 leading-relaxed break-words">${esc(rep.description)}</p>
+                    ${mediaHTML(rep)}
+                  </div>
+                  ${trackerHTML(rep, currentStatus)}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-700">Update status</span>
+                    <select data-status="${esc(rep.id)}" class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-caps-500">
+                      ${statusSteps.map(s => `<option value="${s}" ${currentStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  ${upv.length ? `<p class="text-xs text-slate-500 break-words"><b class="text-slate-700">${upv.length} upvote${upv.length === 1 ? '' : 's'}</b> · ${upNames}${upMore}</p>` : ''}
+                </div>
+                <div class="tl-actions">
+                  <span title="${upv.length} upvote${upv.length === 1 ? '' : 's'}"><i data-lucide="thumbs-up" class="w-4 h-4"></i><span>${upv.length}</span></span>
+                  <button type="button" data-toggle-comments="${esc(rep.id)}" class="${open ? 'on' : ''}"><i data-lucide="message-circle" class="w-4 h-4"></i><span><span class="lbl">Comments </span>${comments.length}</span></button>
+                  ${hasPin(rep) ? `<button type="button" data-view-map="${esc(rep.id)}"><i data-lucide="map-pin" class="w-4 h-4"></i><span>View pin</span></button>` : ''}
+                  <button type="button" data-toggle-history="${esc(rep.id)}" class="${histOpen ? 'on' : ''}"><i data-lucide="history" class="w-4 h-4"></i><span><span class="lbl">History </span>${hist.length}</span></button>
+                  <button type="button" data-delete="${esc(rep.id)}" title="Delete submission" aria-label="Delete submission" class="ml-auto danger"><i data-lucide="trash-2" class="w-4 h-4"></i><span class="lbl">Delete</span></button>
+                </div>
               </div>
-            </div>
 
-            <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 break-words">${esc(rep.description)}</p>
-            ${mediaHTML(rep)}
+              ${histOpen ? historySectionHTML(rep) : ''}
 
-            ${trackerHTML(rep, currentStatus)}
-
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center space-x-2">
-                <span class="text-xs font-bold text-slate-700">Update Status:</span>
-                <select data-status="${esc(rep.id)}" class="text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-semibold cursor-pointer">
-                  ${statusSteps.map(s => `<option value="${s}" ${currentStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-              </div>
-              <button data-delete="${esc(rep.id)}" class="text-xs text-red-600 font-semibold flex items-center space-x-1 px-3 py-1.5 rounded-xl hover:bg-red-50">
-                <i data-lucide="trash-2" class="w-4 h-4"></i><span>Delete Submission</span>
-              </button>
-            </div>
-
-            <div class="flex items-start gap-2 text-xs text-slate-600">
-              <i data-lucide="thumbs-up" class="w-4 h-4 mt-0.5 text-caps-700 shrink-0"></i>
-              <p class="min-w-0 break-words"><span class="font-bold text-slate-800">${upv.length} upvote${upv.length === 1 ? '' : 's'}</span>${upv.length ? ` <span class="text-slate-500">· ${upNames}${upMore}</span>` : ''}</p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 space-y-3">
-              <button type="button" data-toggle-comments="${esc(rep.id)}" class="flex items-center gap-1.5 text-xs font-bold ${open ? 'text-emerald-800' : 'text-slate-600'}">
-                <i data-lucide="message-circle" class="w-4 h-4"></i><span>Comments (${comments.length})</span><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
-              </button>
-              ${open ? (comments.length ? comments.map(c => `
+              ${open ? `
+              <div class="mt-3 space-y-3">
+                ${comments.length ? comments.map(c => `
                 <div class="flex gap-2.5">
-                  ${avatarHTML(c.authorId, c.authorInitials || initialsOf(nameOf(c.authorId, c.authorName)), 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center justify-center shrink-0')}
+                  ${avatarHTML(c.authorId, c.authorInitials || initialsOf(nameOf(c.authorId, c.authorName)), 'w-7 h-7 rounded-full bg-caps-100 text-caps-800 border border-caps-200 font-bold text-[10px] flex items-center justify-center shrink-0 overflow-hidden')}
                   <div class="min-w-0 flex-1">
                     <div class="bg-slate-50 border border-slate-200/70 rounded-2xl px-3 py-2">
                       <span class="text-xs font-bold text-slate-900">${esc(nameOf(c.authorId, c.authorName))}</span>
@@ -602,20 +641,18 @@
                     </div>
                     <div class="flex items-center gap-3 px-2 mt-0.5 text-[10px] text-slate-400">
                       <span>${esc(fmtFull(c.createdAt))}</span>
-                      <button data-delete-comment="${esc(c.id)}" class="hover:text-red-600 font-semibold">Delete comment</button>
+                      <button type="button" data-delete-comment="${esc(c.id)}" class="hover:text-red-600 font-semibold">Delete comment</button>
                     </div>
                   </div>
-                </div>`).join('') : '<p class="text-[11px] text-slate-400">No comments on this report.</p>') : ''}
-              ${open ? `
-              <form data-comment-form="${esc(rep.id)}" class="flex items-center gap-2 pt-1">
-                <div class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px] flex items-center justify-center shrink-0">${esc(myInitials === '?' ? 'AD' : myInitials)}</div>
-                <input type="text" name="c" required maxlength="500" autocomplete="off" placeholder="Comment as Barangay Admin..." class="flex-1 min-w-0 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-caps-500 focus:bg-white transition">
-                <button type="submit" title="Post comment" class="p-2 bg-caps-600 hover:bg-caps-700 text-white rounded-full transition shadow-sm shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
-              </form>` : ''}
+                </div>`).join('') : '<p class="text-[11px] text-slate-400 px-1">No comments on this report.</p>'}
+                <form data-comment-form="${esc(rep.id)}" class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px] flex items-center justify-center shrink-0">${esc(myInitials === '?' ? 'AD' : myInitials)}</div>
+                  <input type="text" name="c" required maxlength="500" autocomplete="off" placeholder="Comment as Barangay Admin..." class="flex-1 min-w-0 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-caps-500 focus:bg-white transition">
+                  <button type="submit" title="Post comment" class="p-2 bg-caps-600 hover:bg-caps-700 text-white rounded-full transition shrink-0"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
+                </form>
+              </div>` : ''}
             </div>
-
-            ${historySectionHTML(rep)}
-          </div>`;
+          </article>`;
       }).join('');
 
       Object.entries(drafts).forEach(([id, v]) => { const i = container.querySelector(`form[data-comment-form="${CSS.escape(id)}"] input[name="c"]`); if (i) i.value = v; });
