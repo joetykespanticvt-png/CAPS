@@ -27,6 +27,27 @@
     .bn-item:active{background:#f0fdf4}
     .bn-item.active{color:#15803d;font-weight:700}
     .bn-item.active::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#15803d,#22c55e)}
+    /* Submit Barangay Report modal: transparent / glass style */
+    #report-modal { background: rgba(3,30,15,.55) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    #report-modal > div { background: linear-gradient(180deg,rgba(14,70,36,.78),rgba(5,46,22,.72)) !important; border: 1px solid rgba(255,255,255,.28) !important; -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); box-shadow: 0 24px 60px -20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35) !important; color: #fff; animation: capsPop .3s cubic-bezier(.22,1,.36,1) both; }
+    #report-modal h3, #report-modal label { color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+    #report-modal .border-b, #report-modal .border-t { border-color: rgba(255,255,255,.22) !important; }
+    #report-modal .text-slate-400, #report-modal .text-slate-500 { color: rgba(255,255,255,.8) !important; }
+    #report-modal .bg-caps-100:not(button) { background: rgba(255,255,255,.20) !important; color: #fff !important; }
+    #report-modal input, #report-modal select, #report-modal textarea { background: rgba(0,0,0,.28) !important; border: 1px solid rgba(255,255,255,.28) !important; color: #fff !important; }
+    #report-modal input::placeholder, #report-modal textarea::placeholder { color: rgba(255,255,255,.7); }
+    #report-modal input:focus, #report-modal select:focus, #report-modal textarea:focus { background: rgba(255,255,255,.2) !important; box-shadow: 0 0 0 2px rgba(134,239,172,.8); }
+    #report-modal select option { color: #0f172a; background: #fff; }
+    #report-modal button.bg-slate-50 { background: rgba(0,0,0,.28) !important; border-color: rgba(255,255,255,.28) !important; color: #fff !important; }
+    #report-modal button.bg-slate-50:hover { background: rgba(255,255,255,.22) !important; }
+    #report-modal button.bg-slate-50 .text-caps-600 { color: #86efac !important; }
+    #report-modal .text-slate-600, #report-modal .text-slate-700 { color: #fff !important; }
+    #report-modal button:hover.hover\:bg-slate-100, #report-modal button.hover\:bg-slate-100:hover { background: rgba(255,255,255,.15) !important; }
+    #report-modal .bg-caps-50 { background: rgba(255,255,255,.15) !important; border-color: rgba(255,255,255,.3) !important; color: #fff !important; }
+    #report-modal .text-red-600 { color: #fca5a5 !important; }
+    #report-modal .border-slate-200 { border-color: rgba(255,255,255,.28) !important; }
+    #report-modal #pin-map { background: rgba(255,255,255,.1); }
+    #report-modal #report-submit-btn { background: linear-gradient(180deg,#22c55e,#15803d) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px -8px rgba(0,0,0,.5); }
     /* Map pinning (Leaflet) */
     .leaflet-container { font-family: inherit; z-index: 0; isolation: isolate; }
     .caps-pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
