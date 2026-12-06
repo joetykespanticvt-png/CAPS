@@ -95,6 +95,37 @@ body.caps-bg{font-family:Inter,ui-sans-serif,system-ui,sans-serif;min-height:100
 .field:focus{outline:2px solid #22c55e;outline-offset:1px}
 a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
 </style>
+<style id="notif-glass">
+/* ---- Notification list rows (all screen sizes) ---- */
+.n-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 16px;background:transparent;border:0;cursor:pointer;transition:background-color .2s ease;color:#0f172a}
+.n-item:hover{background:rgba(255,255,255,.55)}
+.n-item.n-unread{background:rgba(34,197,94,.12)}
+.n-item.n-unread:hover{background:rgba(34,197,94,.2)}
+.n-av{position:relative;flex-shrink:0}
+.n-badge{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid #fff}
+.n-quote{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;padding:5px 9px;border-radius:10px;font-size:12px;line-height:1.35;color:#1e293b;background:rgba(255,255,255,.7);border:1px solid rgba(148,163,184,.4)}
+.n-status{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;color:#15803d;background:rgba(34,197,94,.16)}
+.n-dot{width:9px;height:9px;border-radius:999px;background:#16a34a;flex-shrink:0;margin-top:6px}
+.n-empty{padding:36px 16px;text-align:center;font-size:12px;color:#64748b}
+/* ---- Mobile: notifications open as a frosted-glass pop-up (same style as Emergency Hotlines) ---- */
+@media (max-width:767px){
+  #notif-panel{background:rgba(255,255,255,.30)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:16px;align-items:center;justify-content:center}
+  #notif-panel:not(.hidden){display:flex;animation:capsFadeIn .2s ease both}
+  #notif-card{width:100%;max-width:26rem;max-height:80vh;max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.66));border:1px solid rgba(203,213,225,.85);
+    -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);
+    box-shadow:0 24px 60px -20px rgba(15,23,42,.35),inset 0 1px 0 rgba(255,255,255,.9);animation:capsPop .3s cubic-bezier(.22,1,.36,1) both}
+  #notif-card .n-head{border-color:rgba(148,163,184,.35)}
+}
+/* ---- Incoming notification pop-up banner ---- */
+#notif-popups{position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(92vw,24rem);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.n-pop{pointer-events:auto;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border-radius:18px;cursor:pointer;color:#0f172a;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.68));border:1px solid rgba(203,213,225,.85);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:0 18px 40px -16px rgba(15,23,42,.4),inset 0 1px 0 rgba(255,255,255,.9);animation:capsPop .3s cubic-bezier(.22,1,.36,1) both;transition:opacity .3s ease,translate .3s ease}
+.n-pop.n-pop-out{opacity:0;translate:0 -10px}
+@media (prefers-reduced-motion:reduce){.n-pop,#notif-card,#notif-panel{animation:none!important}}
+</style>
 </head>
 <body class="caps-bg text-slate-800 antialiased">
 
@@ -128,14 +159,16 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
                 <span id="bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
               </button>
               <div id="notif-panel" class="hidden fixed inset-0 z-[60] bg-white text-slate-800 md:absolute md:inset-auto md:right-0 md:top-full md:mt-2 md:w-80 md:rounded-xl md:shadow-2xl md:border md:border-slate-200 md:overflow-hidden">
-                <div class="flex items-center justify-between px-4 h-16 md:h-auto md:py-2.5 bg-caps-900 text-white md:bg-white md:text-slate-800 border-b border-slate-100">
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeNotifs()" aria-label="Close notifications" class="md:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-white/10"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
-                    <h4 class="text-base md:text-xs font-bold md:text-slate-700">Notifications</h4>
+                <div id="notif-card">
+                  <div class="n-head flex items-center justify-between gap-2 px-4 py-3 md:py-2.5 border-b border-slate-100">
+                    <h4 class="text-base md:text-xs font-bold text-slate-900 md:text-slate-700">Notifications</h4>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="markAllRead()" class="text-xs md:text-[11px] font-semibold text-caps-700 hover:underline">Mark all as read</button>
+                      <button type="button" onclick="closeNotifs()" aria-label="Close notifications" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-900/5"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
                   </div>
-                  <button onclick="markAllRead()" class="text-xs md:text-[11px] font-semibold text-caps-200 md:text-caps-700 hover:underline">Mark all as read</button>
+                  <ul id="notif-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain md:flex-none md:max-h-80 divide-y divide-slate-200/60"></ul>
                 </div>
-                <ul id="notif-list" class="h-[calc(100%-4rem)] pb-6 md:pb-0 md:h-auto md:max-h-80 overflow-y-auto divide-y divide-slate-100"></ul>
               </div>
             </div>
             <a href="profile.html" id="user-avatar" title="Profile" class="w-9 h-9 rounded-full bg-caps-100 text-caps-900 font-bold flex items-center justify-center text-xs overflow-hidden border border-caps-200">JD</a>
@@ -301,7 +334,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     import {
       esc, initialsOf, avatarHTML, listenAvatars, fmtDate, fmtDateTime, ms, docData, statusStyle, setAvatar,
       requireUser, logout, notify, listenNotifications, markNotifRead, markAllNotifsRead,
-      notifListHTML, toast, compressImage, mediaHTML, hydrateMedia
+      toast, compressImage, mediaHTML, hydrateMedia
     } from "./caps-common.js?v=20261126";
     import {
       collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc,
@@ -352,6 +385,104 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     function closeHotlinesModal() { const m = document.getElementById('hotlines-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     document.getElementById('hotlines-modal').addEventListener('click', function (e) { if (e.target === this) closeHotlinesModal(); });
 
+    function notifUidByName(name) {
+          try {
+            const r = reports.find(x => x.authorName === name); if (r) return r.authorId;
+            for (const k in commentsBy) { const c = commentsBy[k].find(x => x.authorName === name); if (c) return c.authorId; }
+          } catch (e) {}
+          return '';
+        }
+        // ---------- Notification UI: avatar + who did what, glass pop-up, tap to open the post ----------
+    const NOTIF_META = {
+      comment:    ['message-circle', '#0ea5e9'],
+      upvote:     ['arrow-big-up',   '#16a34a'],
+      status:     ['refresh-cw',     '#f59e0b'],
+      new_report: ['file-plus',      '#e11d48']
+    };
+    const NOTIF_ACTION = {
+      comment: 'commented on your report', upvote: 'upvoted your report',
+      status: 'updated your report', new_report: 'submitted a new report'
+    };
+    const NOTIF_AV = 'w-11 h-11 rounded-full bg-caps-700 text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-white/70 shadow-sm';
+    
+    function notifAgo(t) {
+      let v = 0;
+      if (t && typeof t.toMillis === 'function') v = t.toMillis();
+      else if (t && t.seconds) v = t.seconds * 1000;
+      else if (typeof t === 'number') v = t;
+      else if (t) v = new Date(t).getTime() || 0;
+      if (!v) return 'Just now';
+      const s = Math.max(0, (Date.now() - v) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      if (s < 604800) return Math.floor(s / 86400) + 'd ago';
+      return new Date(v).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    }
+    
+    // Uses the fields saved with the notification; older notifications are read back out of their text.
+    function notifParts(n) {
+      const text = n.text || '';
+      let name = n.fromName || '', m;
+      if (!name) {
+        m = /^(.+?) (?:commented on|upvoted) /.exec(text) || /^New report from (.+?): "/.exec(text);
+        if (m) name = m[1]; else if (n.type === 'status') name = 'Barangay Admin';
+      }
+      let title = n.reportTitle || '', snippet = n.snippet || '', status = n.status || '', purok = n.purok || '';
+      if (n.type === 'status' && (m = /^Your report "(.*)" is now "(.*)"\.?$/.exec(text))) { title = title || m[1]; status = status || m[2]; }
+      else if (n.type === 'comment' && (m = /report "(.*)": (.*)$/.exec(text))) { title = title || m[1]; snippet = snippet || m[2]; }
+      else if (n.type === 'upvote' && (m = /report "(.*)"\.?$/.exec(text))) { title = title || m[1]; }
+      else if (n.type === 'new_report' && (m = /"(.*)" \((.*)\)$/.exec(text))) { title = title || m[1]; purok = purok || m[2]; }
+      const uid = n.fromUid || (name ? notifUidByName(name) : '');
+      return {
+        type: n.type, name: name || 'Someone', uid, initials: n.fromInitials || initialsOf(name || '?'),
+        isAdmin: name === 'Barangay Admin', title, snippet, status, purok, action: NOTIF_ACTION[n.type] || ''
+      };
+    }
+    
+    function notifBody(n) {
+      const p = notifParts(n);
+      const meta = NOTIF_META[n.type] || ['bell', '#64748b'];
+      const avatar = (p.isAdmin && !p.uid)
+        ? `<span class="${NOTIF_AV}"><i data-lucide="shield-check" class="w-5 h-5"></i></span>`
+        : avatarHTML(p.uid, p.initials, NOTIF_AV);
+      const head = p.action ? `<b class="font-semibold">${esc(p.name)}</b> ${p.action}` : esc(n.text || '');
+      let detail = '';
+      if (p.title) detail += `<span class="block text-[12px] text-slate-600 truncate mt-0.5">${esc(p.title)}</span>`;
+      if (p.type === 'comment' && p.snippet) detail += `<span class="n-quote">${esc(p.snippet)}</span>`;
+      if (p.type === 'status' && p.status) detail += `<span class="n-status">Now ${esc(p.status)}</span>`;
+      if (p.type === 'new_report' && p.purok) detail += `<span class="block text-[11px] text-slate-500">${esc(p.purok)}</span>`;
+      return `<span class="n-av">${avatar}<span class="n-badge" style="background:${meta[1]}"><i data-lucide="${meta[0]}" class="w-2.5 h-2.5"></i></span></span>
+        <span class="min-w-0 flex-1"><span class="block text-[13px] leading-snug text-slate-900">${head}</span>${detail}<span class="block text-[11px] text-slate-500 mt-1">${notifAgo(n.createdAt)}</span></span>`;
+    }
+    
+    function notifListHTML(items) {
+      if (!items || !items.length) return `<li class="n-empty">You're all caught up.</li>`;
+      return items.map(n => `<li><button type="button" onclick="openNotif('${esc(n.id)}')" class="n-item ${n.read ? '' : 'n-unread'}">${notifBody(n)}${n.read ? '' : '<span class="n-dot" aria-label="Unread"></span>'}</button></li>`).join('');
+    }
+    
+    // Frosted-glass banner for a notification that just arrived; tap it to jump to the post.
+    function notifPopup(n, onOpen) {
+      let host = document.getElementById('notif-popups');
+      if (!host) { host = document.createElement('div'); host.id = 'notif-popups'; document.body.appendChild(host); }
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'n-pop';
+      el.innerHTML = notifBody(n);
+      el.addEventListener('click', () => { el.remove(); onOpen(n); });
+      host.appendChild(el);
+      while (host.children.length > 3) host.firstChild.remove();
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { el.classList.add('n-pop-out'); setTimeout(() => el.remove(), 300); }, 6000);
+    }
+    
+    // Sends a notification that also records WHO did it (for the profile picture) and what it was about.
+    async function notifyRich(p, extra) {
+      const id = p.id || ('n_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+      await notify({ ...p, ...extra, id });
+      // in case notify() only keeps its standard fields, add the extras to the same document
+      try { await updateDoc(doc(db, 'notifications', id), extra); } catch (e) { /* the list falls back to the text */ }
+    }
+
     // ---------- Notifications ----------
     let notifs = [];
     function renderNotifs() {
@@ -362,7 +493,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
       document.getElementById('notif-list').innerHTML = notifListHTML(notifs);
       lucide.createIcons();
     }
-    listenNotifications(me, (items) => { notifs = items; renderNotifs(); }, (n) => toast(n.text));
+    listenNotifications(me, (items) => { notifs = items; renderNotifs(); }, (n) => notifPopup(n, goNotif));
 
     function toggleNotifs(e) { e.stopPropagation(); const p = document.getElementById('notif-panel'); p.classList.toggle('hidden'); document.body.classList.toggle('overflow-hidden', !p.classList.contains('hidden') && window.innerWidth < 768); }
     function closeNotifs() { document.getElementById('notif-panel').classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
@@ -372,18 +503,26 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     function markAllRead() { markAllNotifsRead(notifs).catch(console.error); }
     function openNotif(id) {
       const n = notifs.find(x => x.id === id);
-      if (!n) return;
-      if (!n.read) markNotifRead(id).catch(console.error);
+      if (n) goNotif(n);
+    }
+    // Mark as read and take the resident straight to the post the notification is about
+    function goNotif(n) {
+      if (n.id && !n.read) markNotifRead(n.id).catch(console.error);
       closeNotifs();
       if (n.type === 'comment') openComments.add(n.reportId);
       loadReports();
-      const el = document.getElementById('report-' + n.reportId);
+      focusReport(n.reportId);
+    }
+    function focusReport(id, tries = 0) {
+      const el = document.getElementById('report-' + id);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.classList.add('ring-2', 'ring-caps-500');
         setTimeout(() => el.classList.remove('ring-2', 'ring-caps-500'), 2000);
-      }
+      } else if (tries < 15) setTimeout(() => focusReport(id, tries + 1), 300);   // feed may still be loading
     }
+    // tap the dimmed area around the pop-up to close it (mobile)
+    document.getElementById('notif-panel').addEventListener('click', function (e) { if (e.target === this && window.innerWidth < 768) closeNotifs(); });
 
     // ---------- Feed (live from Firestore) ----------
     let reports = [];
@@ -533,10 +672,10 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
       }
       // Notify the report owner (unless commenting on own report)
       if (rep.authorId && rep.authorId !== me) {
-        notify({
+        notifyRich({
           toUid: rep.authorId, type: 'comment', reportId: repId,
           text: `${myName} commented on your report "${rep.title}": ${text.length > 60 ? text.slice(0, 60) + '…' : text}`
-        }).catch(console.error);
+        }, { fromUid: me, fromName: myName, fromInitials: initials, reportTitle: rep.title, snippet: text.length > 60 ? text.slice(0, 60) + '…' : text }).catch(console.error);
       }
     }
 
@@ -557,7 +696,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
       if (voted) {
         deleteDoc(doc(db, 'notifications', nid)).catch(() => {});
       } else if (rep.authorId && rep.authorId !== me) {
-        notify({ id: nid, toUid: rep.authorId, type: 'upvote', reportId: id, text: `${myName} upvoted your report "${rep.title}".` }).catch(() => {});
+        notifyRich({ id: nid, toUid: rep.authorId, type: 'upvote', reportId: id, text: `${myName} upvoted your report "${rep.title}".` }, { fromUid: me, fromName: myName, fromInitials: initials, reportTitle: rep.title }).catch(() => {});
       }
     }
 
@@ -690,7 +829,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
           });
         }
         // tell the admin
-        notify({ toUid: 'admin', type: 'new_report', reportId: ref.id, text: `New report from ${myName}: "${title}" (${purok})` }).catch(console.error);
+        notifyRich({ toUid: 'admin', type: 'new_report', reportId: ref.id, text: `New report from ${myName}: "${title}" (${purok})` }, { fromUid: me, fromName: myName, fromInitials: initials, reportTitle: title, purok }).catch(console.error);
 
         ['modal-title', 'modal-desc', 'modal-purok'].forEach(id => document.getElementById(id).value = '');
         pendingMedia = []; renderMediaPreviews(); mediaMsg('');
@@ -746,7 +885,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     // ---------- Init ----------
     lucide.createIcons();
     renderNotifs();
-    if (location.hash === '#report') { openReportModal(); history.replaceState(null, '', 'dashboard.html'); }
+    if (location.hash.startsWith('#report-')) { const rid = location.hash.slice(8); history.replaceState(null, '', 'dashboard.html'); focusReport(rid); }
+    else if (location.hash === '#report') { openReportModal(); history.replaceState(null, '', 'dashboard.html'); }
     else if (location.hash === '#hotlines') { openHotlinesModal(); history.replaceState(null, '', 'dashboard.html'); }
     else if (location.hash === '#notifications') { toggleNotifs({ stopPropagation() {} }); history.replaceState(null, '', 'dashboard.html'); }
   </script>
