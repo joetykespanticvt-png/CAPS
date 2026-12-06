@@ -104,7 +104,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
       <a href="dashboard.html" class="px-2 text-xl font-extrabold tracking-widest text-slate-900">CAPS</a>
       <p class="px-2 mt-0.5 mb-6 text-[11px] text-slate-500 leading-snug">Barangay San Antonio De Padua II</p>
       <nav class="space-y-1"><a href="dashboard.html" class="side-link"><i data-lucide="rss" class="w-[18px] h-[18px]"></i><span>Community Feed</span></a><a href="my-reports.html" class="side-link nav-active"><i data-lucide="file-text" class="w-[18px] h-[18px]"></i><span>My Reports</span></a><a href="profile.html" class="side-link"><i data-lucide="user" class="w-[18px] h-[18px]"></i><span>Profile Settings</span></a></nav>
-      <a href="dashboard.html#hotlines" class="side-link mt-1"><i data-lucide="phone-call" class="w-[18px] h-[18px]"></i><span>Emergency Hotlines</span></a>
+      <a href="dashboard.html#hotlines" onclick="openHotlinesModal();return false" class="side-link mt-1"><i data-lucide="phone-call" class="w-[18px] h-[18px]"></i><span>Emergency Hotlines</span></a>
       <div class="mt-4"><a href="dashboard.html#report" class="side-cta"><i data-lucide="plus" class="w-4 h-4"></i>Report a concern</a></div>
       <div class="mt-auto flex items-center gap-2 px-2 pt-4 border-t border-slate-200">
         <div class="min-w-0 flex-1"><p class="text-xs font-semibold text-slate-900 truncate" id="user-display-name">Juan Dela Cruz</p><p class="text-[10px] text-slate-500">Verified Resident</p></div>
@@ -141,7 +141,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
     <a href="dashboard.html" class="bn-item"><i data-lucide="rss" class="w-5 h-5"></i><span>Feed</span></a>
     <a href="my-reports.html" class="bn-item active"><i data-lucide="file-text" class="w-5 h-5"></i><span>My Reports</span></a>
     <a href="dashboard.html#report" class="bn-item"><i data-lucide="plus-circle" class="w-5 h-5"></i><span>Report</span></a>
-    <a href="dashboard.html#hotlines" class="bn-item"><i data-lucide="phone-call" class="w-5 h-5"></i><span>Hotlines</span></a>
+    <a href="dashboard.html#hotlines" onclick="openHotlinesModal();return false" class="bn-item"><i data-lucide="phone-call" class="w-5 h-5"></i><span>Hotlines</span></a>
     <a href="profile.html" class="bn-item"><i data-lucide="user" class="w-5 h-5"></i><span>Profile</span></a>
   </nav>
 
@@ -164,6 +164,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
   </div>
 
   <!-- LOGOUT CONFIRMATION MODAL -->
+    <!-- MODAL: EMERGENCY HOTLINES -->
+  <div id="hotlines-modal" class="fixed inset-0 bg-white/30 backdrop-blur-md z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Emergency Hotlines">
+    <div class="bg-white/65 backdrop-blur-2xl rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto p-5 shadow-[0_20px_60px_-20px_rgba(15,23,42,.35)] border border-slate-300/70 space-y-3">
+      <div class="flex justify-between items-center border-b border-slate-200/70 pb-3">
+        <h3 class="font-bold text-base text-slate-900">Emergency Hotlines</h3>
+        <button type="button" onclick="closeHotlinesModal()" aria-label="Close" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <ul id="hotline-list" class="space-y-2 text-xs"></ul>
+    </div>
+  </div>
+
   <div id="logout-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/50 px-4" role="dialog" aria-modal="true" aria-labelledby="logout-title">
     <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
       <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3"><i data-lucide="log-out" class="w-5 h-5"></i></div>
@@ -355,12 +366,46 @@ a:focus-visible,button:focus-visible{outline:2px solid #22c55e;outline-offset:2p
       }
     }
 
+    const HOTLINES = [
+      ['National Emergency Hotline','','911','911','e'],
+      ['CDRMMC','','0917-721-8825 / (046) 513-1766','09177218825'],
+      ['Pagamutan ng Dasma','','(046) 481-4400 / 435-0180','0464814400'],
+      ['Dasma CCTV Rescue Center','','(046) 435-0183 / (046) 481-0555','0464350183'],
+      ['Red Cross','','143 / (02) 790-2300','143'],
+      ['Dasma PNP','','(046) 416-2924 / 0956-800-3329','0464162924'],
+      ['City Health Office 1','','(046) 416-0809','0464160809'],
+      ['Dasma Fire Department','','(046) 416-0875 / 0995-336-9534','0464160875'],
+      ['Meralco Hotline','','16211 / (046) 416-1703','16211'],
+      ['Hon. Fernando C. Muli','Punong Barangay','0948-482-3211 / 0956-604-7021','09484823211','p'],
+      ['Hon. Elenita S. Zabala','Kagawad','0905-465-5314','09054655314'],
+      ['Luthgarda V. Mercado','Midwife','0906-712-2956','09067122956'],
+      ['Rubilina R. Rapada','Barangay Health Worker','0918-408-5661','09184085661'],
+      ['Joselito T. De Oro','Chief Tanod','0985-990-6133','09859906133']
+    ];
+    document.getElementById('hotline-list').innerHTML = HOTLINES.map(([name, role, nums, tel, kind]) => {
+      const box = kind === 'e' ? 'bg-red-50/60 border-red-200/70 hover:bg-red-50/80'
+                : kind === 'p' ? 'bg-white/60 border-caps-200/70 hover:bg-white/80'
+                : 'bg-white/55 border-slate-200/80 hover:bg-white/80';
+      const btn = kind === 'e' ? 'text-red-600 hover:text-red-700' : 'text-caps-700 hover:text-caps-800';
+      return `<li class="p-2.5 rounded-lg border flex items-center justify-between transition ${box}">
+        <div>
+          <p class="font-bold ${kind === 'e' ? 'text-red-900' : kind === 'p' ? 'text-caps-900' : 'text-slate-800'}">${name}</p>
+          ${role ? `<p class="text-[10px] ${kind === 'p' ? 'text-caps-700 font-semibold uppercase tracking-wider' : 'text-slate-500 font-medium'}">${role}</p>` : ''}
+          <p class="text-[11px] ${kind === 'e' ? 'text-red-700 font-medium' : 'text-slate-500'}">${nums}</p>
+        </div>
+        <a href="tel:${tel}" aria-label="Call ${name}" title="Call" class="p-2 ${btn} transition hover:scale-110"><i data-lucide="phone" class="w-[18px] h-[18px]"></i></a>
+      </li>`;
+    }).join('');
+    function openHotlinesModal() { const m = document.getElementById('hotlines-modal'); m.classList.remove('hidden'); m.classList.add('flex'); lucide.createIcons(); }
+    function closeHotlinesModal() { const m = document.getElementById('hotlines-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    document.getElementById('hotlines-modal').addEventListener('click', function (e) { if (e.target === this) closeHotlinesModal(); });
+
     function openLogoutModal() { const m = document.getElementById('logout-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeLogoutModal() { const m = document.getElementById('logout-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function confirmLogout() { logout(); }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLogoutModal(); closeMapViewer(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLogoutModal(); closeMapViewer(); closeHotlinesModal(); } });
     document.getElementById('logout-modal').addEventListener('click', function (e) { if (e.target === this) closeLogoutModal(); });
-    Object.assign(window, { setTab, toggleComments, deleteReport, openLogoutModal, closeLogoutModal, confirmLogout, openMapViewer, closeMapViewer, openReportMap });
+    Object.assign(window, { openHotlinesModal, closeHotlinesModal, setTab, toggleComments, deleteReport, openLogoutModal, closeLogoutModal, confirmLogout, openMapViewer, closeMapViewer, openReportMap });
 
     lucide.createIcons();
     loadMyReports();
