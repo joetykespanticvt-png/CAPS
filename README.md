@@ -176,15 +176,15 @@ firebase deploy
 
 ## Screenshots
 
-| Page | Screenshot |
+| Page |                                  Screenshot/Mobile View/                                    /Webview/
 |---|---|
-| Login | ![Login](docs/Design/Login.jpg) |
-| Register | ![Register](docs/Design/Register%20Web.jpg) |
-| Resident Dashboard (community feed) | ![Dashboard](docs/Design/Feed%20Mobile.jpg) |
-| Submit a Report | ![New Report](docs/Design/new-report.png) |
-| My Reports | ![My Reports](docs/Design/My%20Reports%20Mobile.jpg) |
-| Profile Settings | ![Profile](docs/Design/Profile%20Settings.jpg) |
-| Admin Panel | ![Admin](docs/Design/admin.png) |
+| Login |                              [Login]docs/Screenshots/V2/login page.jpg                   docs/Screenshots/V2/login page web.jpg
+| Register |                           [Register] docs/Screenshots/V2/registration page.jpg        docs/Screenshots/V2/registration page web.jpg
+| Resident Dashboard (community feed)  [Dashboard]docs/Screenshots/V2/community page.jpg           docs/Screenshots/V2/community page web.jpg
+| Submit a Report |                    [New Report]docs/Screenshots/V2/submit report.jpg           docs/Screenshots/V2/submit report web.jpg
+| My Reports |                         [My Reports]docs/Screenshots/V2/my report page.jpg          docs/Screenshots/V2/my report page web.jpg
+| Profile Settings |                   [Profile]docs/Screenshots/V2/profile setting page.jpg       docs/Screenshots/V2/profile settings web.jpg
+| Admin Panel |                        [Admin]docs/Screenshots/V2/Admin Panel Mobille.jpg          docs/Screenshots/V2/Admin Panel web.jpg
 
 ---
 
